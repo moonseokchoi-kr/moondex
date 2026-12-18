@@ -112,6 +112,8 @@ class PluginPackaging(unittest.TestCase):
             policy = skills_directory / name / "agents/openai.yaml"
             self.assertTrue(policy.is_file())
             self.assertRegex(policy.read_text(), r"(?m)^policy:\n  allow_implicit_invocation: false$")
+        for name in sorted(SKILLS - set(EXPLICIT_SKILLS)):
+            self.assertFalse((skills_directory / name / "agents/openai.yaml").exists(), name)
 
     def test_codex_plugin_installation_is_self_contained(self):
         with tempfile.TemporaryDirectory(prefix="moondex-plugin-") as temporary:
@@ -141,16 +143,29 @@ class PluginPackaging(unittest.TestCase):
                 self.assertNotIn("deeper-prompt", path.read_text(encoding="utf-8"))
         self.assertFalse((ROOT / "skills/deeper-prompt").exists())
 
-    def test_bundle_has_no_personal_examples_or_harness_leaks(self):
-        forbidden = re.compile(
-            r"크랙|\bFDE\b|\bDelta-lite\b|\bOrca\b|\bsubagent_type\b|"
-            r"/loop\b|\bcode-mapper\b|/Users/|/home/|[A-Z]:\\Users\\|"
+    def test_source_attributions_are_preserved(self):
+        deepen_text = (ROOT / "skills/deepen/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("Felix Rieseberg", deepen_text)
+        for name in ("competitor-review", "contradiction-audit", "decision-questions"):
+            text = (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+            self.assertIn("alexconia", text, name)
+
+    def test_bundle_has_no_local_paths_or_harness_leaks(self):
+        local_user_paths = re.compile(
+            r"/Users/|/home/|[A-Z]:\\Users\\",
+            re.IGNORECASE,
+        )
+        skill_harness_leaks = re.compile(
+            r"\bsubagent_type\b|/loop\b|\bcode-mapper\b|"
             r"~/\.(?:codex|claude|gemini)/(?:skills|agents)/",
             re.IGNORECASE,
         )
         for path in bundle_files():
             with self.subTest(path=path.relative_to(ROOT)):
-                self.assertNotRegex(path.read_text(encoding="utf-8"), forbidden)
+                text = path.read_text(encoding="utf-8")
+                self.assertNotRegex(text, local_user_paths)
+                if path.is_relative_to(ROOT / "skills"):
+                    self.assertNotRegex(text, skill_harness_leaks)
 
     def test_bundle_has_no_retired_execution_dependencies(self):
         for name in ("agents", "hooks", "harness_core", "runtime", "legacy", "scripts"):

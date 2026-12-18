@@ -76,22 +76,31 @@ models” 중 Depth 메타 프롬프트를 바탕으로 합니다. 전문가가 
 
 ### 공용 멀티 에이전트 설치
 
-Claude · Codex · agy가 공용 스킬을 읽도록 `~/.agents/skills/`에 각 스킬 디렉터리를
-심볼릭 링크하거나 복사합니다. 아래 명령은 저장소 루트에서 실행하며, 같은 이름의
-설치본이 이미 있으면 내용을 확인해 갱신합니다.
+여러 에이전트가 공용으로 쓰는 `~/.agents/skills/` 디렉터리에 각 스킬 디렉터리를
+심볼릭 링크하거나 복사합니다. 아래 명령은 저장소 루트에서 실행합니다.
 
 ```bash
 mkdir -p ~/.agents/skills
 for skill in project-guidelines code-quality-setup tdd-tidy-first deepen grill competitor-review contradiction-audit decision-questions; do
-  ln -s "$PWD/skills/$skill" "$HOME/.agents/skills/$skill"
+  ln -sfn "$PWD/skills/$skill" "$HOME/.agents/skills/$skill"
 done
 ```
 
-복사를 원하면 반복문 안의 `ln -s`를 `cp -R`로 바꿉니다. `skills/moondex/skills/`처럼
-중첩하지 않고 `~/.agents/skills/<스킬명>/SKILL.md`로 배치합니다. `SKILL.md`만 옮기지
-말고 `references/`와 `agents/openai.yaml`을 포함한 각 디렉터리 전체를 유지하세요.
-호스트가 이 공용 경로를 탐색하도록 설정되어 있어야 합니다. 심볼릭 링크 설치는 원본
-체크아웃을 유지해야 합니다. 설치만으로 프로젝트나 글로벌 `AGENTS.md`에 규칙이 추가되지는 않습니다.
+복사 설치로 갱신할 때는 중첩 복사를 막기 위해 기존 대상 디렉터리를 지운 뒤 복사합니다
+(`rm -rf "$HOME/.agents/skills/$skill" && cp -R "$PWD/skills/$skill" "$HOME/.agents/skills/$skill"`).
+`~/.agents/skills/moondex/skills/`처럼 중첩하지 않고 `<스킬 루트>/<스킬명>/SKILL.md`로 배치하며,
+`SKILL.md`만 옮기지 말고 `references/`와 `agents/openai.yaml`을 포함한 각 디렉터리 전체를 유지하세요.
+
+호스트별 기본 스킬 탐색 경로가 다르면 해당 호스트 경로에 동일하게 링크하거나 복사합니다.
+
+| 호스트 | 기본 스킬 경로 예시 |
+|---|---|
+| 공용 디렉터리 | `~/.agents/skills/<스킬명>` |
+| Claude Code | `~/.claude/skills/<스킬명>` (또는 프로젝트 `.claude/skills/<스킬명>`) |
+| Codex | `~/.agents/skills/<스킬명>` 또는 `~/.codex/skills/<스킬명>` |
+| Antigravity (agy) | `~/.agents/skills/<스킬명>` 또는 `~/.gemini/skills/<스킬명>` |
+
+심볼릭 링크 설치는 원본 체크아웃을 유지해야 합니다. 설치만으로 프로젝트나 글로벌 `AGENTS.md`에 규칙이 추가되지는 않습니다.
 
 ### Codex 플러그인 설치
 
@@ -136,7 +145,7 @@ git diff --check
 ```
 
 검사는 공용 개별 복사와 Codex 플러그인 배치에서 8개 스킬의 탐색, frontmatter,
-참고 파일·상대 링크, 명시 호출 정책과 개인 예시·하네스 의존성 유입을 확인합니다.
+참고 파일·상대 링크, 명시 호출 정책, 출처 보존과 로컬 경로·하네스 의존성 유입을 확인합니다.
 패키징 검사는 파일 가용성을 확인하며 실제 호스트의 정책 집행이나 미래 모델의 지침
 준수까지 보증하지 않습니다.
 
