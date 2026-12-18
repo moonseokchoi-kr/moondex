@@ -1,7 +1,7 @@
 {
   "name": "moondex",
-  "version": "0.8.0",
-  "description": "Project-local coding guidance, quality setup, opt-in TDD, and deeper task reframing.",
+  "version": "0.9.0",
+  "description": "Eight shared skills for Claude, Codex, and agy: coding guidance, quality setup, opt-in TDD, deeper prompts, interviews, plan reviews, contradiction audits, and decision questions.",
   "author": {
     "name": "moonseokchoi-kr",
     "url": "https://github.com/moonseokchoi-kr"
@@ -10,19 +10,24 @@
   "repository": "https://github.com/moonseokchoi-kr/moondex",
   "license": "MIT",
   "keywords": [
+    "multi-agent",
+    "Claude",
+    "Codex",
+    "agy",
     "project-guidelines",
-    "code-quality",
-    "lint",
-    "verification",
-    "tdd",
-    "tidy-first",
-    "deeper-prompt"
+    "code-quality-setup",
+    "tdd-tidy-first",
+    "deepen",
+    "grill",
+    "competitor-review",
+    "contradiction-audit",
+    "decision-questions"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Moondex",
-    "shortDescription": "Coding guidance and deeper task reframing",
-    "longDescription": "Four independent skills for project-local coding guidance, quality checks, opt-in TDD, and user-directed deeper task reframing.",
+    "shortDescription": "8 shared skills for Claude, Codex & agy",
+    "longDescription": "Claude · Codex · agy 멀티 에이전트 공용 스킬 팩 8종. 코딩 지침·품질 설정·선택형 TDD와 프롬프트 심화·요구사항 인터뷰·경쟁자 관점 검토·모순 감사·결정 전 질문을 독립적으로 제공하며 Codex 플러그인 설치를 지원합니다.",
     "developerName": "moonseokchoi-kr",
     "category": "Productivity",
     "capabilities": [
@@ -32,8 +37,12 @@
     "defaultPrompt": [
       "$moondex:project-guidelines 이 프로젝트에 코딩·검증 지침을 적용해줘",
       "$moondex:code-quality-setup 이 프로젝트의 코드 품질 검사 설정을 보완해줘",
-      "$moondex:tdd-tidy-first 이 프로젝트의 언어와 검사 도구에 맞춰 AGENTS.md에 TDD와 Tidy First 지침을 적용해줘",
-      "$moondex:deeper-prompt 이 작업을 더 깊이 있게 수행할 프롬프트로 재작성해줘"
+      "$moondex:tdd-tidy-first 이 프로젝트에 맞춰 AGENTS.md에 TDD와 Tidy First 지침을 적용해줘",
+      "$moondex:deepen 이 작업을 더 깊이 있게 수행할 프롬프트로 재작성해줘",
+      "$moondex:grill 이 계획의 요구사항을 인터뷰로 확정해줘",
+      "$moondex:competitor-review 이 계획의 약한 가정 3개와 중단 기준을 검토해줘",
+      "$moondex:contradiction-audit 이 설계 문서의 모순을 찾아줘",
+      "$moondex:decision-questions 이 결정을 내리기 전에 답할 질문 10개를 만들어줘"
     ],
     "brandColor": "#2563EB"
   }
