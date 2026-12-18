@@ -1,96 +1,132 @@
 # Moondex
 
-프로젝트별 코딩 지침, 코드 품질 설정, 선택형 TDD와 깊이 있는 작업 재구성을 제공하는 네 개의 Codex 스킬입니다.
-글로벌에 코딩 절차를 강제하지 않고, 필요한 프로젝트에 로컬 지침과 검사 설정을 남깁니다.
+Claude · Codex · agy 멀티 에이전트 공용 스킬 팩 (Codex 플러그인 지원 포함).
+코딩·품질 3개와 사고·계획·검토 5개를 필요한 작업에 독립적으로 사용합니다.
+실행기, 자동 훅, 글로벌 설정이나 고정 리뷰 파이프라인을 요구하지 않습니다.
 
-| 스킬 | 역할 |
-|---|---|
-| `project-guidelines` | 기존 `AGENTS.md`를 보존하며 구현 범위·검증·종료 원칙 작성 |
-| `code-quality-setup` | 기존 lint·타입 검사 설정 보완과 미검출 항목의 리뷰 기준 작성 |
-| `tdd-tidy-first` | 프로젝트에 맞춘 엄격한 TDD·Tidy First 지침 설치 또는 `go` 한 번에 계획된 테스트 하나 실행 |
-| `deeper-prompt` | 원문 프롬프트로 작업을 깊이 있게 재구성하고 사용자에게 선택권 제공 |
-
-네 스킬은 독립적으로 사용할 수 있습니다. 실행기, 자동 훅, 작업 상태 관리,
-고정 리뷰 라운드를 요구하지 않습니다. 일반 글쓰기·조사·브레인스토밍에는
-코딩 지침을 적용하지 않도록 범위를 명시합니다.
+| 구분 | 스킬 | 역할 |
+|---|---|---|
+| 코딩·품질 | `project-guidelines` | 기존 규칙을 보존하며 프로젝트의 코딩·검증 지침 병합 |
+| 코딩·품질 | `code-quality-setup` | 기존 lint·타입 검사 보완과 자동 검사로 잡지 못하는 리뷰 기준 작성 |
+| 코딩·품질 | `tdd-tidy-first` | 선택형 TDD·Tidy First 지침 설치 또는 `go`로 계획된 테스트 하나 실행 |
+| 사고·계획·검토 | `deepen` | 원천 자료·방법·외부 검증을 짚어 작업 프롬프트 심화 |
+| 사고·계획·검토 | `grill` | 대화형 질문 라운드로 요구사항과 결정 확정 |
+| 사고·계획·검토 | `competitor-review` | 약한 가정 3개, 붕괴 방식, 조기 경고 신호와 중단 기준 검토 |
+| 사고·계획·검토 | `contradiction-audit` | 두 주장을 인용해 문서의 모순과 선택 비용 제시 |
+| 사고·계획·검토 | `decision-questions` | 결론 대신 결정 전에 스스로 답할 질문 10개 제시 |
 
 ## 사용
 
-플러그인 설치·활성화 후 대상 프로젝트에서 호출합니다.
+공용 설치에서는 각 에이전트가 지원하는 스킬 호출 방식으로 선택합니다.
+`/deepen <작업>`, `/grill <계획>`처럼 요청하거나, “이 계획의 약한 가정 검토”,
+“이 문서의 모순 찾아줘”, “결정 전에 답할 질문만 줘”처럼 자연어로 요청할 수 있습니다.
+슬래시 명령의 등록·해석과 스킬 탐색은 호스트에 따라 다릅니다.
+
+Codex 플러그인 설치 후에는 8개 모두 다음 이름으로 호출합니다.
 
 ```text
 $moondex:project-guidelines 이 프로젝트의 AGENTS.md에 코딩·검증 지침을 적용해줘
-$moondex:code-quality-setup 기존 검사 설정을 보존하며 이 프로젝트의 코드 품질 규칙을 설정해줘
-$moondex:tdd-tidy-first 이 프로젝트의 언어와 검사 도구에 맞춰 AGENTS.md에 TDD와 Tidy First 지침을 적용해줘
-$moondex:deeper-prompt 이 작업을 더 깊이 있게 수행할 프롬프트로 재작성해줘
+$moondex:code-quality-setup 기존 검사 설정을 보존하며 코드 품질 규칙을 설정해줘
+$moondex:tdd-tidy-first 이 프로젝트에 맞춰 AGENTS.md에 TDD와 Tidy First 지침을 적용해줘
+$moondex:deepen 이 작업을 더 깊이 있게 수행할 프롬프트로 재작성해줘
+$moondex:grill 이 계획의 요구사항을 인터뷰로 확정해줘
+$moondex:competitor-review 이 계획의 약한 가정 3개와 중단 기준을 검토해줘
+$moondex:contradiction-audit 이 설계 문서의 모순을 찾아줘
+$moondex:decision-questions 이 결정을 내리기 전에 답할 질문 10개를 만들어줘
 ```
 
-`project-guidelines`는 요청한 로컬 지침 파일을 작성합니다. `code-quality-setup`은
-프로젝트의 언어와 기존 도구를 확인하고 필요한 설정을 수정합니다. TS·Python·Rust·C++의
-참고 파일 중 필요한 것만 읽습니다. 자동 검사와 리뷰 판단을 구분하며,
-기존 코드의 일괄 수정은 기본 작업에 포함하지 않습니다.
+`project-guidelines`는 요청한 로컬 지침 파일을 작성·병합합니다.
+`code-quality-setup`은 언어와 기존 도구를 조사해 검사 설정을 보완하고 자동 검사와
+리뷰 판단을 구분합니다. TS·Python·Rust·C++ 중 필요한 참고 파일만 읽으며,
+기존 코드의 일괄 수정은 기본 범위에 포함하지 않습니다. 설정 후에는 프로젝트에
+남긴 지침과 검사 명령을 사용하므로 매 작업마다 두 스킬을 다시 호출할 필요는 없습니다.
 
-설정 후에는 프로젝트에 남긴 지침과 검사 명령을 사용합니다. 매 코딩 작업마다
-두 설정 스킬을 다시 실행할 필요는 없습니다.
+`tdd-tidy-first`와 `deepen`은 명시 선택 전용입니다. 각각의 `agents/openai.yaml`에
+`allow_implicit_invocation: false`를 선언하며, 다른 스킬의 기본 절차를 덮어쓰지 않습니다.
+이 정책의 집행 여부는 호스트에 달려 있습니다.
 
-`tdd-tidy-first`는 명시 호출 전용이며 다른 두 스킬의 기본 절차를 덮어쓰지 않습니다.
-JS·TS, Python, Rust, C++의 코드·테스트 관용구를 별도 참고 파일로 제공하고, 실제
-소스·매니페스트·테스트·CI를 확인하여 기존 도구에 맞춥니다. 다른 언어는 공통 절차를
-사용하되 전용 참고 자료가 없음을 밝히고 프로젝트 관례를 확인합니다.
+`tdd-tidy-first`의 지침 설치는 로컬 `AGENTS.md`만 병합하며 제품 코드·테스트·`plan.md`를
+생성하지 않습니다. 적용된 프로젝트에서 `go`라고 하면 `plan.md`의 첫 미완료 테스트
+하나를 Red → Green → Refactor로 처리합니다. 계획이나 다음 테스트가 없으면 구현하지
+않습니다. 각 단계에서는 장시간 테스트를 제외한 전체 테스트를 실행하고 제외 범위를
+보고합니다. 커밋 전에는 장시간 테스트까지 모두 통과하고 컴파일러·린터 경고와 오류를
+해소해야 합니다. 구조 변경과 동작 변경을 분리하며 자동 커밋·push·배포 권한을 부여하지
+않습니다. 언어별 관용구는 자체 `references/`에서 필요한 것만 읽습니다.
 
-지침 적용은 로컬 `AGENTS.md`만 병합하며 제품 코드·테스트·`plan.md`를 생성하지 않습니다.
-적용된 프로젝트에서 `go`라고 하면 `plan.md`의 첫 미완료 테스트 하나만
-Red → Green → Refactor로 처리합니다. 계획이 없거나 다음 테스트가 없으면 구현하지 않습니다.
-각 Red·Green 확인과 리팩터링 단계마다 장시간 테스트를 제외한 전체 테스트를 실행하고
-제외 범위를 보고합니다. 린트·타입 검사는 동작 테스트를 대신하지 않습니다.
-구조 변경과 동작 변경은 분리하며, 커밋은 장시간 테스트를 포함한 모든 테스트 통과와
-컴파일러·린터 경고·오류 해소가 필요합니다. 이 규칙이 자동 커밋·push·공개·배포 권한을
-부여하지는 않습니다. 지침만 수정할 때는 문서의 충돌·중복을 확인합니다.
+`deepen`은 Felix Rieseberg의 “How to be more ambitious: A tutorial for humans with
+models” 중 Depth 메타 프롬프트를 바탕으로 합니다. 전문가가 더 할 일, 원천 자료,
+구체적인 방법·도구, 외부 검증 수단을 짚고 재작성한 프롬프트를 대화로 제안합니다.
+호출만으로 작업을 실행하거나 파일을 저장하지 않으며 사용자가 사용·수정·거절을
+결정합니다. 이어서 `grill`로 범위를 쳐내고 확정할 수 있으며, 두 스킬은 단독 사용도 가능합니다.
 
-`deeper-prompt`는 명시적으로 호출해 사용합니다. 원문에 담긴 네 질문에 답하고
-재작성한 프롬프트를 제시한 뒤, 사용자가 적용 여부를 결정합니다. 호출만으로
-재작성된 작업을 실행하거나 파일을 수정하지 않습니다. 코딩 외 작업에도 쓸 수 있습니다.
+`grill`은 대화형 세션에서만 실행합니다. 선행 결정이 확정되어 지금 물을 수 있는 질문
+집합인 frontier를 라운드마다 번호·추천 답과 함께 묻습니다. 코드·파일·이력에서 확인할
+사실은 직접 조사하고 사용자에게는 결정을 묻습니다. 마지막에는 제외 범위를 포함한
+5~8줄 요약을 단독으로 제시하고, 바로 다음 응답의 명시적인 `yes` 또는 `네`로만
+확정합니다. 라운드 답변이나 조건부 동의는 최종 승인이 아니며, 승인 전 후속 작업을 시작하지 않습니다.
+
+`competitor-review`는 가장 약한 가정과 중단 기준을 검토하고, 가장 먼저 검증할 가정과
+저비용 검증 방법을 제시합니다. `contradiction-audit`는 원문 인용으로 모순을 입증하고
+어느 주장을 버릴지 선택지를 줍니다. `decision-questions`는 질문과 그 중요성을 제시하며
+답이나 결론을 대신 내리지 않습니다. 이 세 스킬은 alexconia의 X 게시물 프롬프트
+아이디어를 바탕으로 하며, 개인 정보 대신 범용 공개 예시를 포함한 독립 문서입니다.
+특정 에이전트의 하네스나 다른 스킬 설치에 의존하지 않습니다.
 
 ## 설치
 
-repo-local marketplace는 `.codex-plugin/marketplace.json`입니다. 그 파일의
-`source.path`인 `../`는 현재 플러그인 루트를 가리킵니다.
-Codex의 플러그인 설치 화면에서 이 marketplace를 등록하고 `moondex`를 설치·활성화하세요.
-기존 설치본은 새 버전으로 갱신해야 네 스킬 구성이 반영됩니다.
+### 공용 멀티 에이전트 설치
 
-플러그인 없이 쓰려면 필요한 스킬 디렉터리를 에이전트의 스킬 설치 위치에 복사할 수
-있습니다. 각 스킬의 디렉터리 전체를 복사하세요. `references/`와 `tdd-tidy-first`의
-`agents/openai.yaml`(명시 호출 정책)도 포함해야 합니다.
-이는 스킬을 등록하는 것이며 프로젝트나 글로벌 `AGENTS.md`에 규칙을 자동 추가하지 않습니다.
+Claude · Codex · agy가 공용 스킬을 읽도록 `~/.agents/skills/`에 각 스킬 디렉터리를
+심볼릭 링크하거나 복사합니다. 아래 명령은 저장소 루트에서 실행하며, 같은 이름의
+설치본이 이미 있으면 내용을 확인해 갱신합니다.
+
+```bash
+mkdir -p ~/.agents/skills
+for skill in project-guidelines code-quality-setup tdd-tidy-first deepen grill competitor-review contradiction-audit decision-questions; do
+  ln -s "$PWD/skills/$skill" "$HOME/.agents/skills/$skill"
+done
+```
+
+복사를 원하면 반복문 안의 `ln -s`를 `cp -R`로 바꿉니다. `skills/moondex/skills/`처럼
+중첩하지 않고 `~/.agents/skills/<스킬명>/SKILL.md`로 배치합니다. `SKILL.md`만 옮기지
+말고 `references/`와 `agents/openai.yaml`을 포함한 각 디렉터리 전체를 유지하세요.
+호스트가 이 공용 경로를 탐색하도록 설정되어 있어야 합니다. 심볼릭 링크 설치는 원본
+체크아웃을 유지해야 합니다. 설치만으로 프로젝트나 글로벌 `AGENTS.md`에 규칙이 추가되지는 않습니다.
+
+### Codex 플러그인 설치
+
+Codex의 플러그인 설치 화면에서 이 저장소의 `.codex-plugin/marketplace.json`을
+marketplace로 등록하고 `moondex`를 설치·활성화합니다. `source.path: "../"`는
+marketplace 파일이 있는 `.codex-plugin/`을 기준으로 현재 플러그인 루트를 가리킵니다.
+기존 설치본은 v0.9.0으로 갱신해야 8개 스킬 구성이 반영됩니다.
 
 ## 구성
 
 ```text
+.codex-plugin/
+├── plugin.json
+└── marketplace.json
 skills/
-├── deeper-prompt/
-│   ├── SKILL.md
-│   └── agents/openai.yaml
 ├── project-guidelines/SKILL.md
 ├── code-quality-setup/
 │   ├── SKILL.md
-│   └── references/
-│       ├── typescript.md
-│       ├── python.md
-│       ├── rust.md
-│       └── cpp.md
-└── tdd-tidy-first/
-    ├── SKILL.md
-    ├── agents/openai.yaml
-    └── references/
-        ├── typescript.md
-        ├── python.md
-        ├── rust.md
-        └── cpp.md
+│   └── references/{typescript,python,rust,cpp}.md
+├── tdd-tidy-first/
+│   ├── SKILL.md
+│   ├── agents/openai.yaml
+│   └── references/{typescript,python,rust,cpp}.md
+├── deepen/
+│   ├── SKILL.md
+│   └── agents/openai.yaml
+├── grill/SKILL.md
+├── competitor-review/SKILL.md
+├── contradiction-audit/SKILL.md
+└── decision-questions/SKILL.md
 ```
 
 ## 개발 검증
 
-외부 Python 패키지 없이 패키징 검사를 실행합니다.
+외부 Python 패키지 없이 실행합니다.
 
 ```bash
 python3 -m json.tool .codex-plugin/plugin.json >/dev/null
@@ -99,8 +135,9 @@ python3 -m unittest discover -s tests -v
 git diff --check
 ```
 
-검사는 플러그인 메타데이터, 네 스킬의 탐색 가능 여부, 설치 경로에서의 참고 파일
-접근과 선택형 스킬의 명시 호출 정책 파일을 확인합니다. 실제 호스트에서의 호출 정책
-집행, 프로젝트의 lint·테스트 통과나 미래 모델의 지침 준수까지 보증하지 않습니다.
+검사는 공용 개별 복사와 Codex 플러그인 배치에서 8개 스킬의 탐색, frontmatter,
+참고 파일·상대 링크, 명시 호출 정책과 개인 예시·하네스 의존성 유입을 확인합니다.
+패키징 검사는 파일 가용성을 확인하며 실제 호스트의 정책 집행이나 미래 모델의 지침
+준수까지 보증하지 않습니다.
 
-MIT 라이선스이며 각 스킬의 참고 원문은 해당 문서에 표시되어 있습니다.
+MIT 라이선스이며 참고 원문의 출처는 해당 스킬에 표시되어 있습니다.
