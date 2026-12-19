@@ -1,8 +1,9 @@
 # Moondex
 
-Moondex provides eight self-contained shared skills for Claude, Codex, and agy,
+Moondex provides nine self-contained shared skills for Claude, Codex, and agy,
 with Codex plugin support: coding guidance, code quality setup, opt-in TDD/Tidy First,
-prompt deepening, requirements interviews, and three thinking/review skills.
+prompt deepening, requirements interviews, three thinking/review skills, and
+approval-gated multi-agent orchestration.
 It has no execution runtime or hooks.
 
 ## Repository rules
@@ -11,7 +12,7 @@ It has no execution runtime or hooks.
   `moondex` name aligned across metadata and documentation.
 - Expose only `skills/`, with exactly `project-guidelines`, `code-quality-setup`,
   `tdd-tidy-first`, `deepen`, `grill`, `competitor-review`, `contradiction-audit`,
-  and `decision-questions`.
+  `decision-questions`, and `moon-orchestration`.
 - Keep general coding principles in `project-guidelines`; language setup belongs
   in `code-quality-setup/references/`. Keep opt-in TDD workflow and code/test idioms
   in `tdd-tidy-first` and its own references. Load only relevant language references.
@@ -30,6 +31,21 @@ It has no execution runtime or hooks.
   early warnings, and stop criteria; `contradiction-audit` on quoted conflicting
   claims and choices; `decision-questions` on questions without supplying answers.
   Preserve the alexconia prompt idea attribution and use generic public examples.
+- Use `moon-orchestration` on explicit `/moon-orchestration` or plugin invocation,
+  or multi-agent orchestration work. Route new features through design, HTML approval,
+  implementation, and review; refactors through exploration and implementation/review
+  (add design gates for major architecture changes); small fixes directly to scoped checks.
+- Keep orchestration design as deepen/grill (preserving their selection and approval
+  rules), an ASD-STE100 English draft translated to Korean, and interactive HTML via
+  into/visualize. These are optional complementary skills with inline fallbacks.
+  Require explicit HTML approval before code edits, implementation workers, or PRs;
+  revisions and conditional agreement require renewed approval.
+- Implement in an isolated worktree with available coding CLIs. Verify actual command
+  results before an authorized push and Draft PR. Keep PRs Draft with no auto-merge.
+  Cross-review feature/refactor diffs once with a different review CLI, address important
+  findings, revalidate, and report for final approval. PR merges and external public
+  actions always require user final approval, including public pushes/PR creation.
+  Do not require a specific harness, runtime, hooks, global setup, or other skills.
 - Do not include personal information, personal examples, local user paths, or
   agent-specific harness dependencies in skills. Use each host's available tools
   without requiring a particular orchestration system or another installed skill.
@@ -60,6 +76,7 @@ Shared installations use host-supported skill selection, including `/deepen`,
 - `$moondex:competitor-review` — review three weak assumptions and define stop criteria.
 - `$moondex:contradiction-audit` — quote conflicting claims and present resolution choices.
 - `$moondex:decision-questions` — provide ten questions to consider before deciding, without answers.
+- `$moondex:moon-orchestration` — coordinate task routing, approved HTML design, isolated implementation, Draft PRs, and one cross-review; await final approval.
 
 ## Validation
 

@@ -1,8 +1,8 @@
 # Moondex
 
 Claude · Codex · agy 멀티 에이전트 공용 스킬 팩 (Codex 플러그인 지원 포함).
-코딩·품질 3개와 사고·계획·검토 5개를 필요한 작업에 독립적으로 사용합니다.
-실행기, 자동 훅, 글로벌 설정이나 고정 리뷰 파이프라인을 요구하지 않습니다.
+총 9개 스킬(코딩·품질 3개, 사고·계획·검토 5개, 오케스트레이션 1개)을 필요한 작업에 독립적으로 사용합니다.
+실행기, 자동 훅, 글로벌 설정을 요구하지 않습니다. 교차 리뷰는 오케스트레이션에서 작업 유형에 따라 1회 수행합니다.
 
 | 구분 | 스킬 | 역할 |
 |---|---|---|
@@ -14,6 +14,7 @@ Claude · Codex · agy 멀티 에이전트 공용 스킬 팩 (Codex 플러그인
 | 사고·계획·검토 | `competitor-review` | 약한 가정 3개, 붕괴 방식, 조기 경고 신호와 중단 기준 검토 |
 | 사고·계획·검토 | `contradiction-audit` | 두 주장을 인용해 문서의 모순과 선택 비용 제시 |
 | 사고·계획·검토 | `decision-questions` | 결론 대신 결정 전에 스스로 답할 질문 10개 제시 |
+| 오케스트레이션 | `moon-orchestration` | 작업 분기, HTML 설계 승인, 독립 구현·검증·Draft PR과 교차 리뷰 조율 |
 
 ## 사용
 
@@ -22,7 +23,7 @@ Claude · Codex · agy 멀티 에이전트 공용 스킬 팩 (Codex 플러그인
 “이 문서의 모순 찾아줘”, “결정 전에 답할 질문만 줘”처럼 자연어로 요청할 수 있습니다.
 슬래시 명령의 등록·해석과 스킬 탐색은 호스트에 따라 다릅니다.
 
-Codex 플러그인 설치 후에는 8개 모두 다음 이름으로 호출합니다.
+Codex 플러그인 설치 후에는 9개 모두 다음 이름으로 호출합니다.
 
 ```text
 $moondex:project-guidelines 이 프로젝트의 AGENTS.md에 코딩·검증 지침을 적용해줘
@@ -33,6 +34,7 @@ $moondex:grill 이 계획의 요구사항을 인터뷰로 확정해줘
 $moondex:competitor-review 이 계획의 약한 가정 3개와 중단 기준을 검토해줘
 $moondex:contradiction-audit 이 설계 문서의 모순을 찾아줘
 $moondex:decision-questions 이 결정을 내리기 전에 답할 질문 10개를 만들어줘
+$moondex:moon-orchestration 이 작업의 설계 승인부터 구현·검증·Draft PR과 교차 리뷰까지 조율해줘
 ```
 
 `project-guidelines`는 요청한 로컬 지침 파일을 작성·병합합니다.
@@ -72,6 +74,23 @@ models” 중 Depth 메타 프롬프트를 바탕으로 합니다. 전문가가 
 아이디어를 바탕으로 하며, 개인 정보 대신 범용 공개 예시를 포함한 독립 문서입니다.
 특정 에이전트의 하네스나 다른 스킬 설치에 의존하지 않습니다.
 
+`moon-orchestration`은 `/moon-orchestration`, `$moondex:moon-orchestration` 또는
+멀티 에이전트 오케스트레이션 작업에서 사용합니다. 신규 기능·구조 설계는
+`deepen` → `grill` → ASD-STE100 원칙의 영어 설계 초안·한국어 번역 →
+`into` + `visualize`의 인터랙티브 HTML 설계 문서 순으로 진행합니다.
+이 스킬들은 권장 보완 도구이며, 미설치 시 자체 대체 절차를 사용합니다.
+HTML 문서에 대한 명시적 승인 전에는 코드 수정·구현 워커 실행·PR 생성에 착수하지
+않습니다. 수정 요청이나 조건부 동의는 문서를 갱신한 뒤 다시 승인받습니다.
+
+리팩토링은 탐색·영향 분석 후 독립 워크트리 구현·검증으로 진행하며, 구조 변경이 크면
+설계 게이트를 추가합니다. 소규모 버그·명확한 단순 변경은 설계 게이트를 생략하고
+필요한 범위만 검증해 보고하거나 Draft PR을 생성합니다. 구현 CLI로 작업하고 실제
+검증 결과를 확인한 뒤 허용된 범위에서 푸시·Draft PR을 생성합니다. 신규 기능과
+리팩토링은 다른 리뷰 CLI로 교차 리뷰를 1회 수행하고 중요 이슈 반영 후 재검증합니다.
+PR은 Draft로 유지하며 자동 머지하지 않습니다. 결과를 보고하고 사용자 최종 승인을
+기다립니다. PR 머지·배포·릴리스·외부 게시 등 공개 액션은 반드시 최종 승인을 받으며,
+외부 공개에 해당하는 푸시·PR 생성도 사전 승인이 필요합니다.
+
 ## 설치
 
 ### 공용 멀티 에이전트 설치
@@ -81,7 +100,7 @@ models” 중 Depth 메타 프롬프트를 바탕으로 합니다. 전문가가 
 
 ```bash
 mkdir -p ~/.agents/skills
-for skill in project-guidelines code-quality-setup tdd-tidy-first deepen grill competitor-review contradiction-audit decision-questions; do
+for skill in project-guidelines code-quality-setup tdd-tidy-first deepen grill competitor-review contradiction-audit decision-questions moon-orchestration; do
   ln -sfn "$PWD/skills/$skill" "$HOME/.agents/skills/$skill"
 done
 ```
@@ -107,7 +126,7 @@ done
 Codex의 플러그인 설치 화면에서 이 저장소의 `.codex-plugin/marketplace.json`을
 marketplace로 등록하고 `moondex`를 설치·활성화합니다. `source.path: "../"`는
 marketplace 파일이 있는 `.codex-plugin/`을 기준으로 현재 플러그인 루트를 가리킵니다.
-기존 설치본은 v0.9.0으로 갱신해야 8개 스킬 구성이 반영됩니다.
+기존 설치본은 v0.10.0으로 갱신해야 9개 스킬 구성이 반영됩니다.
 
 ## 구성
 
@@ -130,7 +149,8 @@ skills/
 ├── grill/SKILL.md
 ├── competitor-review/SKILL.md
 ├── contradiction-audit/SKILL.md
-└── decision-questions/SKILL.md
+├── decision-questions/SKILL.md
+└── moon-orchestration/SKILL.md
 ```
 
 ## 개발 검증
@@ -144,8 +164,10 @@ python3 -m unittest discover -s tests -v
 git diff --check
 ```
 
-검사는 공용 개별 복사와 Codex 플러그인 배치에서 8개 스킬의 탐색, frontmatter,
+검사는 공용 개별 복사와 Codex 플러그인 배치에서 9개 스킬의 탐색, frontmatter,
 참고 파일·상대 링크, 명시 호출 정책, 출처 보존과 로컬 경로·하네스 의존성 유입을 확인합니다.
+`moon-orchestration`의 작업 분기, 설계·HTML 하드 승인 게이트, 워크트리·Draft PR,
+자동 머지 금지, 교차 리뷰 1회와 사용자 최종 승인 규칙도 확인합니다.
 패키징 검사는 파일 가용성을 확인하며 실제 호스트의 정책 집행이나 미래 모델의 지침
 준수까지 보증하지 않습니다.
 
