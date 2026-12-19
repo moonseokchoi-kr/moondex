@@ -35,17 +35,19 @@ It has no execution runtime or hooks.
   or multi-agent orchestration work. Route new features through design, HTML approval,
   implementation, and review; refactors through exploration and implementation/review
   (add design gates for major architecture changes); small fixes directly to scoped checks.
-- Keep orchestration design as deepen/grill (preserving their selection and approval
-  rules), an ASD-STE100 English draft translated to Korean, and interactive HTML via
-  into/visualize. These are optional complementary skills with inline fallbacks.
-  Require explicit HTML approval before code edits, implementation workers, or PRs;
-  revisions and conditional agreement require renewed approval.
+- Keep orchestration design as deepen (only on explicit user selection or consent,
+  otherwise inline 4-axis deepening), grill (preserving its approval rules), an
+  ASD-STE100 English draft translated to Korean, and interactive HTML via optional
+  external into/visualize skills with inline fallbacks. Require explicit HTML design
+  approval before code edits, implementation workers, or PRs; revisions and conditional
+  agreement require renewed approval.
 - Implement in an isolated worktree with available coding CLIs. Verify actual command
-  results before an authorized push and Draft PR. Keep PRs Draft with no auto-merge.
+  results before an authorized push and Draft PR. Distinguish design approval, public
+  push/PR approval (including small-fix Draft PRs), and final approval for PR merges
+  or external releases/deployments/posts. Keep PRs Draft with no auto-merge.
   Cross-review feature/refactor diffs once with a different review CLI, address important
-  findings, revalidate, and report for final approval. PR merges and external public
-  actions always require user final approval, including public pushes/PR creation.
-  Do not require a specific harness, runtime, hooks, global setup, or other skills.
+  findings, revalidate, and report for final approval. Do not require a specific harness,
+  runtime, hooks, global setup, or other skills.
 - Do not include personal information, personal examples, local user paths, or
   agent-specific harness dependencies in skills. Use each host's available tools
   without requiring a particular orchestration system or another installed skill.
