@@ -1,7 +1,8 @@
 # Moondex
 
-Moondex provides four self-contained skills for project-local coding guidance, language-specific
-code quality setup, explicitly selected TDD/Tidy First, and deeper task reframing.
+Moondex provides eight self-contained shared skills for Claude, Codex, and agy,
+with Codex plugin support: coding guidance, code quality setup, opt-in TDD/Tidy First,
+prompt deepening, requirements interviews, and three thinking/review skills.
 It has no execution runtime or hooks.
 
 ## Repository rules
@@ -9,28 +10,56 @@ It has no execution runtime or hooks.
 - Keep `.codex-plugin/plugin.json` as the metadata source of truth and the
   `moondex` name aligned across metadata and documentation.
 - Expose only `skills/`, with exactly `project-guidelines`, `code-quality-setup`,
-  `tdd-tidy-first`, and `deeper-prompt`.
+  `tdd-tidy-first`, `deepen`, `grill`, `competitor-review`, `contradiction-audit`,
+  and `decision-questions`.
 - Keep general coding principles in `project-guidelines`; language setup belongs
   in `code-quality-setup/references/`. Keep opt-in TDD workflow and code/test idioms
   in `tdd-tidy-first` and its own references. Load only relevant language references.
-- Keep `deeper-prompt` explicitly selected and preserve its original prompt; present the rewritten prompt for the user to decide before execution.
-- All skills must work without checkout scripts, runtime, or global configuration.
-- Keep `tdd-tidy-first` explicitly selected; distinguish instruction installation
-  from one-test `go` execution and preserve the other skills' defaults.
+- Keep `tdd-tidy-first` and `deepen` explicitly selected through their respective
+  `agents/openai.yaml` files (`allow_implicit_invocation: false`). Distinguish TDD
+  instruction installation from one-test `go` execution; preserve other skills' defaults.
+- Preserve the source attribution and four depth questions in `deepen`. Present
+  the rewritten prompt as a non-executing proposal for the user to accept, revise,
+  or reject. Do not save files or execute the proposed task merely on invocation.
+  Suggest `grill` for narrowing and confirmation without requiring it as a dependency.
+- Keep `grill` interactive: group currently answerable frontier questions with
+  recommended answers, investigate facts directly, and ask the user for decisions.
+  Finish with a separate 5–8-line summary including exclusions. Require an immediate,
+  unconditional `yes` or `네` before follow-up work; round answers are not final approval.
+- Keep `competitor-review` focused on three weak assumptions, failure mechanisms,
+  early warnings, and stop criteria; `contradiction-audit` on quoted conflicting
+  claims and choices; `decision-questions` on questions without supplying answers.
+  Preserve the alexconia prompt idea attribution and use generic public examples.
+- Do not include personal information, personal examples, local user paths, or
+  agent-specific harness dependencies in skills. Use each host's available tools
+  without requiring a particular orchestration system or another installed skill.
+- All skills must work when copied individually into a flat shared skills directory,
+  as well as in the Codex plugin layout. Include the entire skill directory with
+  its references and policy files; keep relative links within that skill.
+- All skills must work without checkout scripts, runtime, hooks, or global configuration.
 - Preserve target-project rules and existing configuration. Distinguish automated
   checks from review judgments without adding a recurring review pipeline.
 - The repo-local marketplace source is intentionally `../`, resolved from the
   `.codex-plugin/marketplace.json` parent to this exact plugin root.
-- Packaging checks prove discovery and file availability, not future model behavior.
+- Packaging checks prove discovery and file availability, not future model behavior
+  or host enforcement of invocation policies.
 - Keep manifest fields compatible with the Codex plugin specification. Do not add
   runtime inventories, workflow state, worker profiles, or hooks for these skills.
 
 ## User invocations
 
+Shared installations use host-supported skill selection, including `/deepen`,
+`/grill`, and natural-language triggers. Explicit selection remains required for
+`deepen` and `tdd-tidy-first`. Codex plugin invocations are:
+
 - `$moondex:project-guidelines` — write or merge local AGENTS.md coding principles.
 - `$moondex:code-quality-setup` — configure local checks and uncovered review criteria.
 - `$moondex:tdd-tidy-first` — merge opt-in TDD/Tidy First rules or execute one planned test on `go`.
-- `$moondex:deeper-prompt` — analyze and rewrite a task for greater depth, then let the user decide.
+- `$moondex:deepen` — analyze and rewrite a task for greater depth, then let the user decide.
+- `$moondex:grill` — interview the user through frontier rounds and confirm requirements.
+- `$moondex:competitor-review` — review three weak assumptions and define stop criteria.
+- `$moondex:contradiction-audit` — quote conflicting claims and present resolution choices.
+- `$moondex:decision-questions` — provide ten questions to consider before deciding, without answers.
 
 ## Validation
 
