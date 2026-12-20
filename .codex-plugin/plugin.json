@@ -1,7 +1,7 @@
 {
   "name": "moondex",
-  "version": "0.9.0",
-  "description": "Eight shared skills for Claude, Codex, and agy: coding guidance, quality setup, opt-in TDD, deeper prompts, interviews, plan reviews, contradiction audits, and decision questions.",
+  "version": "0.10.0",
+  "description": "Nine shared skills for Claude, Codex, and agy: coding guidance, quality setup, opt-in TDD, deeper prompts, interviews, plan reviews, contradiction audits, decision questions, and approval-gated orchestration.",
   "author": {
     "name": "moonseokchoi-kr",
     "url": "https://github.com/moonseokchoi-kr"
@@ -21,13 +21,14 @@
     "grill",
     "competitor-review",
     "contradiction-audit",
-    "decision-questions"
+    "decision-questions",
+    "moon-orchestration"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Moondex",
-    "shortDescription": "8 shared skills for Claude, Codex & agy",
-    "longDescription": "Eight independent shared skills for Claude, Codex, and agy with Codex plugin support: project coding guidelines, language quality setup, opt-in TDD/Tidy First, prompt deepening, requirements interviews, competitor review, contradiction audit, and decision questions.",
+    "shortDescription": "9 shared skills for Claude, Codex & agy",
+    "longDescription": "Nine independent shared skills for Claude, Codex, and agy with Codex plugin support: project coding guidelines, language quality setup, opt-in TDD/Tidy First, prompt deepening, requirements interviews, competitor review, contradiction audit, decision questions, and moon-orchestration for task routing, interactive HTML design approval, isolated implementation, Draft PRs, and single-pass cross-review.",
     "developerName": "moonseokchoi-kr",
     "category": "Productivity",
     "capabilities": [
@@ -42,7 +43,8 @@
       "$moondex:grill 이 계획의 요구사항을 인터뷰로 확정해줘",
       "$moondex:competitor-review 이 계획의 약한 가정 3개와 중단 기준을 검토해줘",
       "$moondex:contradiction-audit 이 설계 문서의 모순을 찾아줘",
-      "$moondex:decision-questions 이 결정을 내리기 전에 답할 질문 10개를 만들어줘"
+      "$moondex:decision-questions 이 결정을 내리기 전에 답할 질문 10개를 만들어줘",
+      "$moondex:moon-orchestration 이 작업의 설계 승인부터 구현·검증·Draft PR과 교차 리뷰까지 조율해줘"
     ],
     "brandColor": "#2563EB"
   }

@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILLS = {
     "project-guidelines", "code-quality-setup", "tdd-tidy-first", "deepen",
     "grill", "competitor-review", "contradiction-audit", "decision-questions",
+    "moon-orchestration",
 }
 EXPLICIT_SKILLS = ("tdd-tidy-first", "deepen")
 
@@ -149,6 +150,56 @@ class PluginPackaging(unittest.TestCase):
         for name in ("competitor-review", "contradiction-audit", "decision-questions"):
             text = (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
             self.assertIn("alexconia", text, name)
+
+    def test_moon_orchestration_routes_tasks_and_preserves_approval_gates(self):
+        text = (ROOT / "skills/moon-orchestration/SKILL.md").read_text(encoding="utf-8")
+        sections = {}
+        for section in text.split("\n## ")[1:]:
+            heading, body = section.split("\n", 1)
+            sections[heading] = body
+
+        def section_by_prefix(prefix):
+            matches = [body for heading, body in sections.items() if heading.startswith(prefix)]
+            self.assertEqual(len(matches), 1, (prefix, list(sections)))
+            return matches[0]
+
+        required = {
+            "사용 조건": (
+                "/moon-orchestration", "$moondex:moon-orchestration",
+                "멀티 에이전트 오케스트레이션", "푸시", "PR 생성", "공개 승인",
+                "PR 머지", "사용자 최종 승인", "의존하지 않는다", "권장 보완 스킬",
+            ),
+            "작업 유형 분기": (
+                "신규 기능", "리팩토링", "소규모 버그", "영향 분석",
+                "설계·HTML 승인 게이트를 생략", "공개 승인", "자동 머지 금지",
+                "교차 리뷰 1회", "최종 승인 대기",
+            ),
+            "1단계": (
+                "deepen", "명시 선택", "grill", "ASD-STE100", "한국어",
+                "능동태", "into", "visualize", "인터랙티브 HTML", "미설치 시",
+                "전문가가 더 할 일", "원천 자료", "방법·도구", "외부 검증",
+                "제외 범위", "검증 기준",
+            ),
+            "2단계": (
+                "사용자에게 제출", "명시적 승인", "구현에 착수하지 않는다",
+                "코드 수정", "구현 워커 실행", "PR 생성", "조건부 동의",
+                "다시 명시적 승인",
+            ),
+            "3단계": (
+                "독립 워크트리", "git worktree", "구현 CLI", "실제 검증",
+                "푸시", "공개 승인", "Draft PR", "자동 머지 금지", "Draft 상태",
+            ),
+            "4단계": (
+                "신규 기능 및 리팩토링", "리뷰 CLI", "핵심 diff",
+                "교차 리뷰 1회", "무한 리뷰 루프", "재검증",
+                "Draft PR URL", "사용자 최종 승인 대기", "사용자 최종 승인",
+            ),
+        }
+        for prefix, terms in required.items():
+            with self.subTest(section=prefix):
+                body = section_by_prefix(prefix)
+                for term in terms:
+                    self.assertIn(term, body, (prefix, term))
 
     def test_bundle_has_no_local_paths_or_harness_leaks(self):
         local_user_paths = re.compile(
