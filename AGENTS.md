@@ -41,6 +41,16 @@ It has no execution runtime or hooks.
   external into/visualize skills with inline fallbacks. Require explicit HTML design
   approval before code edits, implementation workers, or PRs; revisions and conditional
   agreement require renewed approval.
+- Assign each orchestration task a model tier by difficulty and risk: Light for
+  docs/configuration/boilerplate/simple tests, Standard (default) for ordinary features
+  and PR cross-reviews, Deep for core architecture, security/ACL/concurrency,
+  complex debugging, large refactors, and important PR reviews. Show recommended
+  [실행 CLI · 티어] per Phase/Task in the design plan and interactive HTML; the owner
+  must review, adjust, and approve tiers with the design at the HTML gate. Reflect
+  changes in the document and obtain renewed approval. Do not hardcode model IDs or
+  vendor model names in the skill; resolve tiers at execution through host-local
+  mappings (such as global memory or CLI configuration) into model/reasoning flags
+  for implementation and review CLIs, without requiring a particular global setup.
 - Implement in an isolated worktree with available coding CLIs. Verify actual command
   results before an authorized push and Draft PR. Distinguish design approval, public
   push/PR approval (including small-fix Draft PRs), and final approval for PR merges
