@@ -201,6 +201,82 @@ class PluginPackaging(unittest.TestCase):
                 for term in terms:
                     self.assertIn(term, body, (prefix, term))
 
+    def test_moon_orchestration_assigns_model_tiers_by_difficulty_and_risk(self):
+        text = (ROOT / "skills/moon-orchestration/SKILL.md").read_text(encoding="utf-8")
+        sections = dict(section.split("\n", 1) for section in text.split("\n## ")[1:])
+        routing = sections["작업별 모델 티어 배정 (Model Tier Routing)"]
+        for term in (
+            "오케스트레이터", "계획", "작업을 분할", "난이도·위험도", "직접 배정",
+            "모든 태스크에 최상위 모델을 일괄 사용하지 않는다",
+            "특정 벤더 모델명", "스냅샷 모델 ID", "예시로도 하드코딩하지 않는다",
+            "실행 시점", "호스트 로컬 매핑", "전역 메모리", "CLI 설정",
+            "실제 모델·추론 강도 플래그로 변환", "필수 의존성이 아니다",
+            "로컬 매핑이 없거나", "승인된 배정을 임의로 대체하지 않는다",
+        ):
+            with self.subTest(term=term):
+                self.assertIn(term, routing)
+        criteria = {
+            "Light": ("문서", "설정", "보일러플레이트", "단순 테스트"),
+            "Standard (기본)": ("일반 기능 구현", "일반 PR 교차 리뷰"),
+            "Deep": (
+                "핵심 아키텍처 설계", "보안/ACL/동시성 로직", "복잡한 디버깅",
+                "대규모 리팩토링", "중요 PR 리뷰",
+            ),
+        }
+        for tier, terms in criteria.items():
+            with self.subTest(tier=tier):
+                row = re.search(rf"(?m)^\| {re.escape(tier)} \| ([^\n]+) \|$", routing)
+                self.assertIsNotNone(row, tier)
+                for term in terms:
+                    self.assertIn(term, row[1])
+
+    def test_moon_orchestration_connects_tiers_to_all_four_stages(self):
+        text = (ROOT / "skills/moon-orchestration/SKILL.md").read_text(encoding="utf-8")
+        sections = dict(section.split("\n", 1) for section in text.split("\n## ")[1:])
+        required = {
+            "1단계 — 설계": (
+                "설계 계획", "인터랙티브 HTML 설계 문서", "각 작업(Phase/Task)",
+                "[실행 CLI · 티어]", "배정 근거", "구현 작업과 교차 리뷰 작업",
+            ),
+            "2단계 — HTML 승인 게이트 (하드 게이트)": (
+                "소유자", "각 작업", "[실행 CLI · 티어]", "설계와 함께 검토·조정하고 승인",
+                "티어 배정 변경", "다시 명시적 승인",
+            ),
+            "3단계 — 구현 · 검증": (
+                "각 작업에 배정된 티어", "실행 시점의 호스트 로컬 매핑으로 변환",
+                "실제 모델·추론 강도 플래그를 구현 CLI 호출에 적용",
+            ),
+            "4단계 — 교차 리뷰": (
+                "리뷰 작업에 배정된 티어", "일반 PR 교차 리뷰는 Standard",
+                "중요 PR 리뷰는 Deep", "실행 시점의 호스트 로컬 매핑으로 변환",
+                "실제 모델·추론 강도 플래그를 리뷰 CLI 호출에 적용",
+            ),
+        }
+        for heading, terms in required.items():
+            with self.subTest(stage=heading):
+                for term in terms:
+                    self.assertIn(term, sections[heading])
+
+    def test_moon_orchestration_has_no_hardcoded_vendor_or_snapshot_models(self):
+        text = (ROOT / "skills/moon-orchestration/SKILL.md").read_text(encoding="utf-8")
+        self.assertNotRegex(
+            text,
+            re.compile(r"\b(?:gpt|gemini|claude)-[\w.-]+|\b(?:sonnet|opus|haiku)\b", re.IGNORECASE),
+        )
+
+    def test_model_tier_documentation_stays_aligned(self):
+        for name in ("README.md", "AGENTS.md"):
+            with self.subTest(document=name):
+                text = (ROOT / name).read_text(encoding="utf-8")
+                for term in ("Light", "Standard", "Deep", "[실행 CLI · 티어]", "HTML"):
+                    self.assertIn(term, text)
+                if name == "README.md":
+                    for term in ("하드코딩하지 않습니다", "호스트 로컬 매핑", "검토·조정", "승인"):
+                        self.assertIn(term, text)
+                else:
+                    for term in ("Do not hardcode model IDs", "host-local", "review, adjust, and approve"):
+                        self.assertIn(term, text)
+
     def test_bundle_has_no_local_paths_or_harness_leaks(self):
         local_user_paths = re.compile(
             r"/Users/|/home/|[A-Z]:\\Users\\",
