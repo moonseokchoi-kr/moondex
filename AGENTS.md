@@ -35,6 +35,27 @@ It has no execution runtime or hooks.
   or multi-agent orchestration work. Route new features through design, HTML approval,
   implementation, and review; refactors through exploration and implementation/review
   (add design gates for major architecture changes); small fixes directly to scoped checks.
+- Keep three role layers: the intake/briefing/relay bot only receives requests,
+  starts a repository worktree orchestrator, and receives/reports final results;
+  it does not manage implementation/review workers directly. The worktree
+  orchestrator coordinates routing, design, tiers, validation, and cross-review;
+  it delegates actual file edits and cross-review to execution/review workers
+  and does not edit implementation files directly. Workers perform scoped
+  implementation/tests/validation or review and report to the orchestrator.
+- In Orca, delegate through supervised workers using
+  `orca orchestration worker-start --agent <codex|claude> --model <id> --effort <level>`:
+  use `--agent codex` for implementation and `--agent claude` for cross-review,
+  with `--environment local --worktree current` and `--spec` or `--spec-file`.
+  Pass host-local tier mappings as `--model` and `--effort` together. Direct
+  terminal invocation of `codex exec`, `claude`, or other implementation/review
+  CLIs is prohibited in Orca. Coordinate questions, escalations, and `worker_done`
+  through Orca orchestration mail; aggregate results only after all workers are
+  settled (completed, failed to start, stopped, or abandoned). Delegate important
+  review fixes and revalidation to implementation workers through the same route.
+  Only in a non-Orca pure local CLI environment may direct implementation/review
+  CLI invocation serve as a fallback, with host-local model/reasoning flags.
+  Do not select that fallback in Orca; report blocked execution as incomplete.
+  This conditional routing does not require any runtime, hooks, or global setup.
 - Keep orchestration design as deepen (only on explicit user selection or consent,
   otherwise inline 4-axis deepening), grill (preserving its approval rules), an
   ASD-STE100 English draft translated to Korean, and interactive HTML via optional
