@@ -257,6 +257,101 @@ class PluginPackaging(unittest.TestCase):
                 for term in terms:
                     self.assertIn(term, sections[heading])
 
+    def test_moon_orchestration_defines_roles_and_conditional_worker_routing(self):
+        text = (ROOT / "skills/moon-orchestration/SKILL.md").read_text(encoding="utf-8")
+        sections = dict(section.split("\n", 1) for section in text.split("\n## ")[1:])
+        roles = sections["3계층 역할 분담 및 하위 워커 실행"]
+        for term in (
+            "상위 봇(접수·브리핑·전달 창구)", "최종 결과를 수신·보고",
+            "하위 구현·리뷰 워커를 직접 다루지 않는다", "워크트리 오케스트레이터",
+            "직접 구현 파일을 수정하지 않는다", "하위 실행·리뷰 워커",
+            "구현·테스트·검증 또는 교차 리뷰", "Orca 환경의 기본 규칙",
+            "반드시 `orca orchestration worker-start`", "터미널에서 `codex exec`, `claude`",
+            "직접 호출하는 것은 금지", "--environment local --worktree current",
+            "`--spec` 또는 `--spec-file`", "질문·에스컬레이션·완료(`worker_done`)",
+            "Orca 오케스트레이션 메일", "모든 하위 워커", "정산(settled)된 뒤",
+            "순수 로컬 CLI 환경 폴백", "Orca 런타임이 없는 환경에 한해",
+            "호스트 로컬 매핑의 모델·추론 강도 플래그",
+            "Orca 환경에서는 터미널 직접 호출 폴백을 임의로 선택하지 않는다",
+            "특정 런타임·훅·글로벌 설정을 필수 의존성으로 만들지 않는다",
+        ):
+            with self.subTest(term=term):
+                self.assertIn(term, roles)
+        for agent in ("codex", "claude"):
+            self.assertIn(
+                f"orca orchestration worker-start --agent {agent} "
+                "--model <id> --effort <level> --environment local "
+                "--worktree current --spec-file <spec-path>",
+                roles,
+            )
+
+    def test_moon_orchestration_connects_worker_routing_to_tiers_and_execution(self):
+        text = (ROOT / "skills/moon-orchestration/SKILL.md").read_text(encoding="utf-8")
+        sections = dict(section.split("\n", 1) for section in text.split("\n## ")[1:])
+        routing = sections["작업별 모델 티어 배정 (Model Tier Routing)"]
+        for term in (
+            "호스트 로컬 매핑", "Orca 환경",
+            "orca orchestration worker-start --agent <codex|claude> --model <id> --effort <level>",
+            "`--effort`는 `--model`과 함께 전달", "Orca 런타임이 없는 순수 로컬 CLI 폴백",
+        ):
+            self.assertIn(term, routing)
+        for heading, agent in (
+            ("3단계 — 구현 · 검증", "codex"),
+            ("4단계 — 교차 리뷰", "claude"),
+        ):
+            with self.subTest(stage=heading):
+                body = sections[heading]
+                for term in (
+                    "위임", "Orca 환경", "호스트 로컬 매핑으로 변환",
+                    f"orca orchestration worker-start --agent {agent} --model <id> --effort <level>",
+                    "--environment local --worktree current --spec-file <spec-path>",
+                    "`--spec`", "`--effort`는 `--model`과 함께 전달",
+                    "Orca 런타임이 없는 순수 로컬 CLI 폴백에서만",
+                ):
+                    self.assertIn(term, body)
+        implementation = sections["3단계 — 구현 · 검증"]
+        self.assertIn("직접 구현 파일을 수정하지 않는다", implementation)
+        review = sections["4단계 — 교차 리뷰"]
+        fixes = review.split("\n2. ", 1)[1].split("\n3. ", 1)[0]
+        for term in (
+            "중요 이슈의 수정 역시 구현 워커", "위임",
+            "orca orchestration worker-start --agent codex --model <id> --effort <level>",
+            "재검증", "모든 하위 워커가 정산(settled)된 뒤",
+        ):
+            self.assertIn(term, fixes)
+
+    def test_worker_routing_documentation_stays_aligned(self):
+        for name in ("README.md", "AGENTS.md"):
+            with self.subTest(document=name):
+                text = (ROOT / name).read_text(encoding="utf-8")
+                for term in (
+                    "orca orchestration worker-start --agent <codex|claude> --model <id> --effort <level>",
+                    "--agent codex", "--agent claude", "--environment local --worktree current",
+                    "--spec", "--spec-file", "codex exec", "worker_done", "settled",
+                ):
+                    self.assertIn(term, text)
+                if name == "README.md":
+                    for term in (
+                        "3계층", "상위 봇", "워크트리 오케스트레이터", "하위 실행·리뷰 워커",
+                        "직접 구현 파일을 수정하지 않습니다", "직접 호출하는 것은 금지",
+                        "Orca 런타임이 없는 순수 로컬 CLI 환경에서만", "예외 폴백",
+                        "호스트 로컬 매핑", "함께 전달", "수정·재검증도 구현 워커에 위임",
+                    ):
+                        self.assertIn(term, text)
+                    validation = text.split("## 개발 검증\n", 1)[1]
+                    for term in ("3계층", "터미널 직접 호출 금지", "로컬 CLI 폴백", "--effort"):
+                        self.assertIn(term, validation)
+                else:
+                    for term in (
+                        "three role layers", "intake/briefing/relay bot", "worktree orchestrator",
+                        "does not manage implementation/review workers directly",
+                        "does not edit implementation files directly", "prohibited in Orca",
+                        "Only in a non-Orca pure local CLI environment", "fallback",
+                        "host-local model/reasoning flags", "`--model` and `--effort` together",
+                        "review fixes and revalidation to implementation workers",
+                    ):
+                        self.assertIn(term, text)
+
     def test_moon_orchestration_has_no_hardcoded_vendor_or_snapshot_models(self):
         text = (ROOT / "skills/moon-orchestration/SKILL.md").read_text(encoding="utf-8")
         self.assertNotRegex(
