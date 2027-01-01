@@ -35,9 +35,24 @@ It has no execution runtime or hooks.
   or multi-agent orchestration work. Route new features through design, HTML approval,
   implementation, and review; refactors through exploration and implementation/review
   (add design gates for major architecture changes); small fixes directly to scoped checks.
-- Keep three role layers: the intake/briefing/relay bot only receives requests,
-  starts a repository worktree orchestrator, and receives/reports final results;
-  it does not manage implementation/review workers directly. The worktree
+- Route worker execution by host environment: Hide (`hide mission`), Orca
+  (three-layer delegation), or pure local CLI fallback, without making any
+  runtime, hooks, or global setup a required dependency.
+- In Hide, for code implementation, refactoring, and multi-task work, let the
+  work thread or session act directly as the `hide mission` Conductor without an
+  intermediate orchestrator. Keep `scope: pr`, prohibit direct implementation
+  file edits by the Conductor, and preserve model tiers and design/public/final
+  approval gates. Spawn `codex` implementation workers and `claude` cross-review
+  checkers with `hide agent spawn --parent here --kind <codex|claude> --model <id> --effort <level>`
+  (binding `--agent-id` and `--reviewer`), coordinate fixes via `hide letter send`
+  and `hide mission record`, and do not fall back to direct `codex exec` or
+  `claude` terminal calls. Keep interactive design and interviews direct, use
+  `hide mission` selectively only for heavy research or parallel exploration,
+  and write handoff plans in mission-node format (node steps, `depends_on`,
+  recommended CLI/tier, and `criteria`).
+- In Orca, keep three role layers: the intake/briefing/relay bot only receives
+  requests, starts a repository worktree orchestrator, and receives/reports final
+  results; it does not manage implementation/review workers directly. The worktree
   orchestrator coordinates routing, design, tiers, validation, and cross-review;
   it delegates actual file edits and cross-review to execution/review workers
   and does not edit implementation files directly. Workers perform scoped
@@ -52,10 +67,11 @@ It has no execution runtime or hooks.
   through Orca orchestration mail; aggregate results only after all workers are
   settled (completed, failed to start, stopped, or abandoned). Delegate important
   review fixes and revalidation to implementation workers through the same route.
-  Only in a non-Orca pure local CLI environment may direct implementation/review
-  CLI invocation serve as a fallback, with host-local model/reasoning flags.
-  Do not select that fallback in Orca; report blocked execution as incomplete.
-  This conditional routing does not require any runtime, hooks, or global setup.
+  Only in a non-Hide, non-Orca pure local CLI environment may direct
+  implementation/review CLI invocation serve as a fallback, with
+  host-local model/reasoning flags. Do not select that fallback in Hide or Orca;
+  report blocked execution as incomplete. This conditional routing does not
+  require any runtime, hooks, or global setup.
 - Keep orchestration design as deepen (only on explicit user selection or consent,
   otherwise inline 4-axis deepening), grill (preserving its approval rules), an
   ASD-STE100 English draft translated to Korean, and interactive HTML via optional
